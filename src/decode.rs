@@ -21,8 +21,8 @@ impl AbiType {
     /// Parse a type name as it appears in a Solidity signature.
     pub fn parse(name: &str) -> Option<Self> {
         match name {
-            "uint256" => Some(AbiType::Uint256),
-            "int256" => Some(AbiType::Int256),
+            "uint256" | "uint" => Some(AbiType::Uint256),
+            "int256" | "int" => Some(AbiType::Int256),
             "address" => Some(AbiType::Address),
             "bool" => Some(AbiType::Bool),
             "bytes32" => Some(AbiType::Bytes32),
@@ -170,6 +170,13 @@ fn to_signed_decimal(word: &[u8; WORD]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn accepts_short_aliases() {
+        assert_eq!(AbiType::parse("uint"), Some(AbiType::Uint256));
+        assert_eq!(AbiType::parse("int"), Some(AbiType::Int256));
+        assert_eq!(AbiType::parse("uint8"), None);
+    }
 
     #[test]
     fn decodes_uint_and_address() {
